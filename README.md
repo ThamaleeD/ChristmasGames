@@ -2,7 +2,7 @@
 
 ## Tilt charades: Nice vs Naughty
 
-A two-team charades game for your phone.
+A two-team charades party game for adults, played on your phone.
 
 Play: https://thamaleed.github.io/ChristmasGames/
 
