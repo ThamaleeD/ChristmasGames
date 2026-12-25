@@ -13,3 +13,4 @@ Play: https://thamaleed.github.io/ChristmasGames/
 5. Most right answers wins the round.
 
 Everything is in `index.html`. There is nothing to install or build.
+
