@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tilt charades</title>
+<meta name="claude:search" content="A Nice versus Naughty charades party game for a phone held sideways on the forehead. Teammates act out the word; tilt the screen up for right and down for wrong, with 45 seconds per turn. Pick from themed decks each turn, such as movies, pop icons, viral moments, superheroes, animals and dance moves, or write a deck. Bold blue, white and black look with bendy cartoon figures. Similar to Heads Up.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Charades">
+<meta name="theme-color" content="#1d4dff">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--blue:#1d4dff;--deep:#0c2399;--sky:#9dbdff;--ice:#e4edff;--black:#07080f;--white:#fff;
+--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--blue);color:var(--white);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.fat{font-family:"Bagel Fat One",Nunito,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,9vw,52px)}h2{font-size:clamp(32px,8vw,46px)}h3{font-size:22px}
+p{margin:0;max-width:60ch}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:16px;padding:10px 20px;font-weight:800;cursor:pointer;background:var(--white);color:var(--black);touch-action:manipulation}
+button:active{transform:translateY(2px)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.go{font:400 24px/1.1 "Bagel Fat One",Nunito,sans-serif;min-height:64px;width:100%;border-radius:20px}
+.ink{background:var(--black);color:var(--white)}.bl{background:var(--blue);color:var(--white)}
+.text{background:none;color:inherit;text-decoration:underline;text-underline-offset:4px;padding-inline:8px}
+main{min-height:100%;padding:calc(18px + var(--t)) calc(18px + var(--r)) calc(24px + var(--b)) calc(18px + var(--l));display:flex;flex-direction:column;gap:18px}
+main>*{width:100%;max-width:960px;margin-inline:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+body.white{background:var(--white);color:var(--black)}body.black{background:var(--black)}
+
+.home{display:grid;gap:18px;flex:1;align-content:center}
+.hero{display:block;width:100%;border-radius:28px;background:var(--deep)}
+.panel{display:grid;gap:14px;align-content:center}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{font-weight:800;font-size:15px;display:grid;gap:5px}
+input,textarea{width:100%;font-size:17px;font-weight:800;border:0;border-radius:14px;padding:12px 14px;background:var(--white);color:var(--black)}
+.names label+label input{background:var(--black);color:var(--white)}
+.seg{display:flex;gap:8px;align-items:center;font-weight:800}
+.seg span{flex:1}.seg button{min-width:48px;padding:8px 14px;background:var(--deep);color:var(--white)}
+.seg button[aria-pressed=true]{background:var(--white);color:var(--black)}
+
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+.deck{position:relative;height:172px;text-align:left;padding:14px;overflow:hidden;border-radius:22px;display:flex;align-items:flex-start}
+.deck b{font:400 20px/1.05 "Bagel Fat One",Nunito,sans-serif;position:relative;z-index:1;max-width:100%}
+.deck svg{position:absolute;right:-6px;bottom:-14px;width:122px;height:122px}
+.c0{background:var(--blue);color:#fff}.c1{background:var(--white);color:var(--black)}.c2{background:var(--sky);color:var(--black)}.c3{background:var(--deep);color:#fff}.c4{background:var(--ice);color:var(--deep)}
+
+.tilt{display:grid;gap:18px;flex:1;align-content:center}
+.view{perspective:620px;display:grid;place-items:center;height:230px;background:var(--ice);border-radius:28px}
+.phone{width:min(250px,72%);aspect-ratio:2/1;border-radius:22px;background:var(--blue);color:#fff;border:9px solid var(--black);display:grid;place-items:center;font:400 28px/1 "Bagel Fat One",Nunito,sans-serif;text-align:center}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hit{border-radius:18px;padding:14px;background:var(--ice);font-weight:800}.hit strong{display:block;font:400 22px/1.1 "Bagel Fat One",Nunito,sans-serif}
+.hit.on{background:var(--blue);color:#fff}.hit.no.on{background:var(--black)}
+
+.ready{flex:1;display:grid;gap:22px;align-content:center;justify-items:center;text-align:center}
+.ready svg{width:min(210px,50vw);height:auto}
+.ready h2{font-size:clamp(38px,10vw,68px);overflow-wrap:anywhere}
+.ready .go{max-width:380px}
+
+#stage{position:fixed;left:50%;top:50%;z-index:9;display:none;overflow:hidden;background:var(--blue);color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;grid-template-rows:auto minmax(0,1fr) auto}
+.play #stage{display:grid}.play{overflow:hidden}
+#stage.right{background:var(--white);color:var(--blue)}#stage.wrong{background:var(--black);color:#fff}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 40px 0;font-weight:800;font-size:18px}
+.bar>*{flex:1 1 0}.bar>:last-child{text-align:right}
+#clock{font:400 44px/1 "Bagel Fat One",Nunito,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+#word{margin:6px 40px;display:grid;place-items:center;text-align:center;font:400 60px/1 "Bagel Fat One",Nunito,sans-serif;overflow:hidden}
+.pop{animation:pop .22s ease-out}@keyframes pop{from{transform:scale(.8)}}
+.foot{padding:0 40px 14px;display:flex;gap:12px;min-height:26px;align-items:end}
+.foot button{flex:1;min-height:60px;font:400 24px/1 "Bagel Fat One",Nunito,sans-serif}
+#fuse{position:absolute;left:0;bottom:0;height:8px;width:100%;background:currentColor;transform-origin:left}
+#pause{background:none;color:inherit;padding:0;text-align:left;text-decoration:underline;text-underline-offset:4px;width:max-content}
+#over{position:absolute;inset:0;background:var(--black);color:#fff;display:none;place-content:center;gap:14px;text-align:center;z-index:2;padding:20px}
+#over.on{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);overflow-y:auto;align-content:safe center;touch-action:pan-x pan-y}
+#over p{margin:auto}#over h2{font-size:30px}#over .go{min-height:52px;font-size:20px}.acts{display:flex;gap:10px;width:min(480px,100%);margin:auto}
+#chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#chips button{background:var(--deep);color:#fff;min-height:44px;padding:8px 14px}#chips button[aria-pressed=true]{background:var(--white);color:var(--black)}
+.pick{display:flex;align-items:center;gap:14px}.pick svg{width:96px;flex:none}.mini svg{width:64px;display:block}
+
+.big{font:400 clamp(90px,28vw,170px)/.9 "Bagel Fat One",Nunito,sans-serif}
+.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px}
+.list button{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;background:var(--ice);color:var(--black);border-radius:14px}
+.list .y{background:var(--blue);color:#fff}.list small{font-size:14px;flex:none}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.duel>div{border-radius:26px;padding:20px 12px;text-align:center;background:var(--deep);overflow:hidden}
+.duel .w{background:var(--white);color:var(--black)}.duel h3{overflow-wrap:anywhere}.duel svg{width:min(150px,80%);display:block;margin:8px auto -26px}
+.rounds{display:grid;gap:6px}.rounds div{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:10px;font-weight:800;text-align:center}
+.rounds span:not(.fat){font-size:15px}.rounds .fat{font-size:26px;opacity:.55}.rounds .fat.w{opacity:1}
+.bit{position:fixed;top:-30px;width:12px;height:20px;border-radius:4px;pointer-events:none;z-index:5;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(900deg)}}
+.wave{transform-origin:200px 118px;animation:nod 3.6s ease-in-out infinite}
+@keyframes nod{0%,30%,100%{transform:none}40%,55%{transform:rotate(-9deg)}70%,85%{transform:rotate(9deg)}}
+@media(min-width:680px){.home{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:28px}.tilt{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}.duel svg{margin-bottom:-20px}}
+@media(max-height:480px){.big{font-size:76px}h1,h2,.ready h2{font-size:34px}.duel>div{padding:12px;position:relative}.duel svg{position:absolute;right:10px;bottom:0;width:86px;margin:0}.ready{gap:12px}.ready svg{width:96px}main{gap:12px;padding-top:calc(10px + var(--t))}}
+@media(prefers-reduced-motion:reduce){*,.wave{animation:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="stage" aria-live="off">
+  <div class="bar"><button id="pause">Pause</button><div id="clock"></div><div id="tally"></div></div>
+  <div id="word" aria-live="assertive"></div>
+  <div class="foot" id="foot"></div>
+  <div id="fuse"></div>
+  <div id="over"><h2>Paused</h2><div class="acts"><button class="go" id="resume">Keep going</button><button class="go bl" id="endturn">End this turn</button></div><p>Or switch theme and keep the clock running</p><div id="chips"></div></div>
+</div>
+<script>
+{
+/* ---------- decks: [id, name, pose, "word|word|..."] ---------- */
+const DECKS=[
+['act','Act it out','jump',"Walking on hot sand|Stuck in quicksand|Slipping on ice|Opening a stubborn jar|Walking a huge dog|Trying not to sneeze|Brain freeze|Threading a needle|Changing a diaper|Fighting a spider web|Riding a mechanical bull|Being a statue|Milking a cow|Walking a tightrope|Putting on skinny jeans|Carrying a full tray|Trapped in an invisible box|Parallel parking|Tug of war|Swatting a mosquito|Getting electrocuted|Sleepwalking|Rowing a boat|Climbing a ladder|Walking in high heels|Building a snowman|Blowing up a balloon|Proposing|Pulling an all-nighter|Escaping handcuffs|Flying a kite|Washing a car|Limbo|Robbing a bank|Defusing a bomb|Taming a lion|Skydiving|Giving birth|Conducting an orchestra|Chopping onions|Pushing a broken-down car|Walking through a haunted house|Eating something way too spicy|Casting a spell|Hailing a taxi|Arm wrestling|Catching a fish|Crossing a laser maze"],
+['movies','Blockbuster movies','point',"Titanic|Jaws|Jurassic Park|The Matrix|Barbie|Top Gun|Star Wars|Harry Potter|The Lion King|King Kong|Rocky|Forrest Gump|Home Alone|Ghostbusters|E.T.|Avatar|Mission: Impossible|Pirates of the Caribbean|The Hunger Games|Twilight|Mean Girls|Dirty Dancing|The Karate Kid|Men in Black|Back to the Future|Indiana Jones|The Lord of the Rings|Fast & Furious|Oppenheimer|Dune|Wicked|Gladiator|Inception|Cast Away|The Wizard of Oz|Mary Poppins|Edward Scissorhands|Charlie and the Chocolate Factory|Jumanji|Night at the Museum|Grease|La La Land|Mamma Mia!|The Devil Wears Prada|Legally Blonde|Bird Box|A Quiet Place|Free Willy|Speed|The Exorcist|Kill Bill|John Wick"],
+['icons','Pop icons','star',"Taylor Swift|Beyoncé|Michael Jackson|Elvis Presley|Lady Gaga|Rihanna|Bad Bunny|Billie Eilish|Harry Styles|Ariana Grande|Drake|Shakira|Madonna|Freddie Mercury|Britney Spears|Kim Kardashian|The Rock|Oprah|Gordon Ramsay|Zendaya|Timothée Chalamet|Tom Cruise|Usain Bolt|Serena Williams|Cristiano Ronaldo|Lionel Messi|Mr. Bean|Charlie Chaplin|Marilyn Monroe|Bruce Lee|Jackie Chan|Snoop Dogg|Eminem|Nicki Minaj|Cardi B|Miley Cyrus|Justin Bieber|Lizzo|Sabrina Carpenter|Chappell Roan|BTS|BLACKPINK|Dolly Parton|Elton John|Bob Ross|Steve Irwin|Kanye West|Jennifer Lopez|MrBeast|Jim Carrey"],
+['viral','Viral and online','phone',"Taking a selfie|Doomscrolling|Unboxing video|Mukbang|Get ready with me|Ice bucket challenge|Mannequin challenge|Bottle flip|Planking|Harlem Shake|Rickrolling|Hawk tuah|Moo Deng|Very demure|Distracted boyfriend|Woman yelling at a cat|Grumpy cat|Keyboard cat|Doge|Crying in the car|ASMR|Livestreaming|Going viral|Getting cancelled|Left on read|Sliding into DMs|Swiping left|Catfishing|Photobomb|Gender reveal|Prank call|Influencer at the gym|Ring light|Duet video|Reaction video|Transition video|Side eye|Mic drop|Facepalm|Main character energy|Ghosting|Low battery panic|Forgot I was on mute|Accidental like|Wi-Fi is down|Group chat drama|Face ID not working|Airdropping a photo|Autocorrect fail|Zoom call in pyjamas"],
+['dance','Dance moves','dance',"Moonwalk|The floss|Macarena|Gangnam Style|The robot|The worm|Dab|Cha cha slide|Y.M.C.A.|Twerking|Ballet|Tango|Salsa|Tap dancing|Breakdancing|Line dancing|The twist|Disco|Thriller zombie dance|Single Ladies|Whip and nae nae|Electric slide|Running man|The sprinkler|Belly dancing|Hula|Irish step dancing|Conga line|Chicken dance|Vogue|Headbanging|Crowd surfing|Air guitar|Pole dancing|The splits|Jazz hands|The carlton|Orange justice|The griddy|Renegade|Limbo|Slow dance|Square dancing|Flamenco|Bhangra|Bollywood dance|Capoeira|The shopping cart|Walk like an Egyptian|Dad dancing"],
+['songs','Songs to act','sing',"Baby Shark|Bohemian Rhapsody|Dancing Queen|Umbrella|Bad Romance|Espresso|Flowers|Shake It Off|Anti-Hero|Hotline Bling|Rolling in the Deep|Firework|Roar|Wrecking Ball|Let It Go|Eye of the Tiger|Staying Alive|Uptown Funk|Happy|Thriller|Beat It|Billie Jean|Purple Rain|Hit Me Baby One More Time|Toxic|I Will Always Love You|My Heart Will Go On|We Will Rock You|Don't Stop Believin'|Sweet Caroline|Old Town Road|Watermelon Sugar|Levitating|Blinding Lights|Poker Face|Crazy in Love|Hips Don't Lie|Waka Waka|Who Let the Dogs Out|Ice Ice Baby|Barbie Girl|Wannabe|Livin' on a Prayer|Singin' in the Rain|Twinkle Twinkle Little Star|Row, Row, Row Your Boat|Pink Pony Club|Birds of a Feather|Golden|Under Pressure"],
+['toons','Animated favourites','fly',"Frozen|Shrek|Finding Nemo|Moana|Toy Story|Inside Out|Encanto|Aladdin|Mulan|Tangled|The Little Mermaid|Beauty and the Beast|Cinderella|Snow White|Sleeping Beauty|Peter Pan|Pinocchio|Bambi|Dumbo|Winnie the Pooh|The Incredibles|Ratatouille|Up|WALL-E|Cars|Monsters, Inc.|Coco|Zootopia|Kung Fu Panda|How to Train Your Dragon|Despicable Me|Minions|Madagascar|Ice Age|Happy Feet|SpongeBob SquarePants|Tom and Jerry|Scooby-Doo|Bugs Bunny|Road Runner|Homer Simpson|Pikachu|Naruto|Dragon Ball Z|Sailor Moon|Peppa Pig|Bluey|Mickey Mouse|The Grinch|Big Hero 6|KPop Demon Hunters"],
+['tv','TV and streaming','sit',"Squid Game|Stranger Things|Wednesday|Friends|The Office|Game of Thrones|Breaking Bad|Bridgerton|The Walking Dead|Money Heist|The Crown|The Bear|Baywatch|Grey's Anatomy|Survivor|Love Island|The Bachelor|RuPaul's Drag Race|America's Got Talent|MasterChef|The Great British Bake Off|Is It Cake?|Dancing with the Stars|The Masked Singer|Wheel of Fortune|Jeopardy!|Family Feud|Fear Factor|American Ninja Warrior|WWE wrestling|Sherlock|Doctor Who|The Mandalorian|The Last of Us|Peaky Blinders|Bones|CSI|Prison Break|Lost|House of the Dragon|The Queen's Gambit|Tiger King|Selling Sunset|Hell's Kitchen|Shark Tank|Buffy the Vampire Slayer|The White Lotus|Severance|One Piece|Emily in Paris"],
+['heroes','Heroes and villains','hero',"Spider-Man|Batman|Superman|Wonder Woman|Iron Man|The Hulk|Thor|Captain America|Black Panther|Deadpool|Wolverine|Black Widow|Doctor Strange|Ant-Man|Groot|Aquaman|The Flash|Catwoman|The Joker|Harley Quinn|Thanos|Loki|Darth Vader|Voldemort|Magneto|Venom|Green Lantern|Storm|Professor X|Robin|Hawkeye|Scarlet Witch|Star-Lord|Rocket Raccoon|Silver Surfer|Mr. Fantastic|The Human Torch|Invisible Woman|The Penguin|Doctor Octopus|Two-Face|Cruella de Vil|Maleficent|Captain Hook|Ursula|Scar|Zorro|Robin Hood|The Terminator|Godzilla|Teenage Mutant Ninja Turtles|Power Rangers"],
+['famous','Famous characters','sneak',"Sherlock Holmes|James Bond|Dracula|Frankenstein's monster|Mary Poppins|Willy Wonka|Yoda|Gollum|Jack Sparrow|Hermione Granger|Katniss Everdeen|Edward Cullen|Regina George|The Mad Hatter|Alice in Wonderland|Tarzan|King Arthur|Hercules|Medusa|Cleopatra|Santa Claus|The Tooth Fairy|The Easter Bunny|Cupid|Bigfoot|Loch Ness Monster|Rapunzel|Little Red Riding Hood|Goldilocks|Humpty Dumpty|Three Little Pigs|The Tin Man|Wicked Witch of the West|Mr. Miyagi|Chewbacca|R2-D2|Princess Leia|Pennywise|Chucky|Ghostface|Borat|Paddington|Ken|Romeo and Juliet|Hamlet|Don Quixote|Quasimodo|Phantom of the Opera|The Mona Lisa|Statue of Liberty"],
+['animals','Wild animals','flap',"Kangaroo|Penguin|Gorilla|Flamingo|Elephant|Giraffe|Crab|Octopus|Sloth|Snake|Chicken|T. rex|Shark|Bee|Frog|Cat with a hairball|Dog chasing its tail|Peacock|Crocodile|Koala|Meerkat|Ostrich|Bull|Horse|Sheep|Owl|Eagle|Bat|Rabbit|Squirrel|Skunk|Turtle|Seal|Dolphin|Whale|Jellyfish|Worm|Butterfly|Mosquito|Spider|Scorpion|Lion|Bear|Panda|Llama|Camel|Goat|Duck|Woodpecker|Chameleon|Hedgehog|Beaver"],
+['sports','Sports and games','kick',"Basketball|Soccer|Tennis|Golf|Boxing|Sumo wrestling|Surfing|Skateboarding|Snowboarding|Ice hockey|Figure skating|Curling|Bowling|Archery|Fencing|Weightlifting|Gymnastics|Swimming|Synchronized swimming|Diving|Pole vault|Javelin|Hurdles|Relay race|Marathon|Rock climbing|Bobsleigh|Karate|Cricket|Baseball|American football|Rugby|Volleyball|Table tennis|Badminton|Darts|Pool|Horse racing|Formula 1|Bull riding|Paintball|Dodgeball|Trampolining|Yoga|CrossFit|Spin class|Hula hoop|Jump rope|Hopscotch|Pickleball|Referee|Doing the wave|Penalty shootout"],
+['games','Video games','game',"Super Mario|Fortnite|Minecraft|Pac-Man|Tetris|Among Us|Candy Crush|Angry Birds|Mario Kart|Wii Sports|Just Dance|Guitar Hero|Street Fighter|Mortal Kombat|Sonic the Hedgehog|Pokémon Go|The Legend of Zelda|Donkey Kong|Grand Theft Auto|Call of Duty|The Sims|Animal Crossing|Roblox|Fall Guys|Flappy Bird|Fruit Ninja|Temple Run|Subway Surfers|Space Invaders|Pong|Frogger|Tomb Raider|Resident Evil|Assassin's Creed|FIFA|Rocket League|League of Legends|Valorant|Apex Legends|Overwatch|Portal|Plants vs. Zombies|Kirby|Snake|Duck Hunt|Beat Saber|Stardew Valley|Cooking Mama|Rage quitting|Button mashing"],
+['jobs','Jobs','work',"Firefighter|Surgeon|Dentist|Magician|Mime|Chef|Barista|Pilot|Flight attendant|Astronaut|Hairdresser|Teacher|Police officer|Lifeguard|Ballerina|DJ|Rock star|Opera singer|Clown|Photographer|Plumber|Electrician|Construction worker|Lumberjack|Farmer|Cowboy|Detective|Ninja|Pirate|Spy|Soldier|Boxer|Judge|Bus driver|Taxi driver|Mail carrier|Janitor|Waiter|Bartender|Tattoo artist|Makeup artist|Fashion model|Weather presenter|News anchor|Auctioneer|Zookeeper|Beekeeper|Window cleaner|Crossing guard|Personal trainer|Scuba diver|Fortune teller"],
+['life','Too real','slump',"Monday morning|Hitting snooze|Missing the bus|Losing your keys|Phone on 1%|Stubbing your toe|Airport security|Assembling flat-pack furniture|Running late|First date|Awkward hug|Waving at the wrong person|Holding in a laugh|Pretending to work|Job interview|Exam panic|Group project|Brushing your teeth|Folding a fitted sheet|Carrying all the groceries at once|Self-checkout|Stuck in traffic|Learning to drive|Middle seat on a plane|Gym in January|Leg day|Hangover|Midnight snack|Burning dinner|Food coma|Sunburn|Bad haircut|Holding in a fart|Stuck in a lift|Spider in the shower|Forgetting someone's name|Walking into a glass door|Pushing a pull door|Tripping in public|Talking to yourself|Crying at a movie|Karaoke night|Losing at Monopoly|Moving house|Hiccups|Brushing a cat|Wrapping a present|Forgotten password|Dropping your phone on your face|Speed cleaning before guests"],
+['food','Food in action','eat',"Slurping spaghetti|Eating sushi with chopsticks|Pizza toss|Corn on the cob|Melting ice cream|Popcorn|Cotton candy|Cracking an egg|Flipping a pancake|Eating a taco|Hot wings challenge|Bubble tea|Lobster|Peeling a banana|Cutting an avocado|Squeezing a lemon|Fortune cookie|Fondue|Roasting marshmallows|Birthday cake|Wedding cake|Burger|Hot dog|Bagel|Croissant|Jelly|Chewing gum|Lollipop|Watermelon|Coconut|Pineapple|Wine tasting|Popping champagne|Shaking a cocktail|Making coffee|Burnt toast|Barbecue|Gingerbread house|Pancake stack|Spicy ramen|Whipped cream|Peanut butter|Ketchup bottle|Soup|Kebab|French fries|Eating soup with a fork|Milkshake|Pass the salt|Food fight"],
+['spooky','Spooky season','zombie',"Zombie|Vampire|Werewolf|Witch|Ghost|Mummy|Skeleton|Haunted house|Black cat|Pumpkin carving|Trick or treating|Headless horseman|Grim Reaper|Frankenstein|Exorcism|Voodoo doll|Crystal ball|Ouija board|Alien abduction|Killer clown|Possessed doll|Spider|Bats|Graveyard|Rising from a coffin|Chainsaw|Jump scare|Poltergeist|Swamp monster|Invisible man|Cauldron|Broomstick|Candy corn|Bobbing for apples|Costume party|Full moon|Scarecrow|Banshee|Demon|Gargoyle|Mad scientist|Creaky door|Walking corpse bride|Friday the 13th|The Blair Witch Project|Beetlejuice|Hocus Pocus|Casper|The Addams Family|M3GAN"],
+['holiday','Holiday chaos','gift',"Santa stuck in a chimney|Decorating the tree|Untangling lights|Snowball fight|Building a snowman|Ugly sweater|Rudolph|The Grinch|Elf on the Shelf|Mistletoe|Carol singing|Wrapping a weird-shaped gift|Regifting|Hating your present|Ice skating|Sledding|Hot chocolate|Gingerbread man|Nutcracker|Jingle bells|Frosty the Snowman|Home Alone|Elf|Mariah Carey defrosting|Christmas pudding|Carving the turkey|Food coma|Pulling a cracker|Midnight countdown|New Year's kiss|Fireworks|New Year's resolution|Easter egg hunt|Valentine's Day|Thanksgiving dinner|Birthday surprise|Pinata|Blowing out candles|Mardi Gras|St. Patrick's Day|Diwali lights|Spinning a dreidel|Lunar New Year dragon|Fourth of July|April Fools' prank|Family photo|Last-minute shopping|Reindeer|Making a snow angel|Falling asleep on the sofa"]
+];
+const byId=Object.fromEntries(DECKS.map(d=>[d[0],{id:d[0],name:d[1],pose:d[2],words:[...new Set(d[3].split('|'))]}]));
+
+/* ---------- bendy figures: head, neck, hip, arms, legs, prop ---------- */
+const P={
+jump:['50 20','50 34 50 58','50 36 30 28 18 10','50 36 70 28 82 10','50 58 34 66 26 84','50 58 66 66 74 84'],
+point:['46 20','46 34 46 60','46 37 30 48 38 60','46 37 64 32 86 20','46 60 36 76 30 94','46 60 58 76 66 94'],
+star:['50 20','50 34 48 60','50 37 32 30 24 48','50 37 68 24 78 6','48 60 34 74 36 94','48 60 64 74 70 94','<path d="M10 14l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" fill="currentColor"/>'],
+phone:['44 20','44 34 46 60','44 38 28 48 22 62','44 38 60 42 74 26','46 60 36 76 32 94','46 60 56 76 60 94','<rect x="68" y="6" width="15" height="25" rx="4" fill="currentColor"/>'],
+dance:['42 20','44 34 54 58','44 37 26 42 14 28','44 37 62 34 72 48','54 58 38 72 44 94','54 58 74 66 70 88'],
+sing:['50 24','48 38 46 62','48 41 30 36 20 20','48 41 66 50 62 34','46 62 34 76 28 94','46 62 60 74 66 94','<circle cx="64" cy="27" r="6" fill="currentColor"/>'],
+fly:['80 34','68 40 44 48','66 40 80 54 96 52','66 40 54 30 58 16','44 48 26 48 8 40','44 48 28 58 12 62'],
+sit:['36 26','36 40 38 68','36 43 48 54 62 48','36 43 26 54 34 66','38 68 60 66 62 92','38 68 56 72 54 94','<path d="M18 44v50M18 78h26" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/>'],
+hero:['50 20','50 34 50 62','50 37 30 46 42 60','50 37 70 46 58 60','50 62 38 76 32 94','50 62 62 76 68 94','<path d="M44 36L16 82q18 4 32-12z" fill="currentColor" opacity=".45"/>'],
+sneak:['60 24','54 36 44 58','54 39 70 46 82 36','54 39 62 54 76 56','44 58 60 72 52 92','44 58 28 70 14 84'],
+flap:['50 24','50 38 50 60','50 41 28 34 32 54','50 41 72 34 68 54','50 60 34 72 42 92','50 60 66 72 58 92'],
+kick:['38 20','40 34 46 58','40 37 22 34 10 44','40 37 56 34 66 22','46 58 42 76 38 94','46 58 66 60 84 48','<circle cx="92" cy="34" r="7" fill="currentColor"/>'],
+game:['50 22','50 36 50 62','50 39 32 50 42 58','50 39 68 50 58 58','50 62 34 74 32 94','50 62 66 74 68 94','<rect x="36" y="50" width="28" height="14" rx="7" fill="currentColor"/>'],
+work:['46 24','46 38 46 64','46 41 30 50 36 62','46 41 64 40 74 24','46 64 36 78 32 94','46 64 56 78 62 94','<path d="M30 16q16-18 32 0z" fill="currentColor"/><path d="M66 10l18 14" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>'],
+slump:['64 38','54 42 40 64','54 45 58 62 56 80','54 45 50 62 46 80','40 64 48 78 38 94','40 64 34 78 26 94'],
+eat:['48 24','48 38 48 64','48 41 28 46 38 30','48 41 66 50 60 34','48 64 36 78 32 94','48 64 60 78 64 94','<path d="M56 26l24-14-8 26z" fill="currentColor"/>'],
+zombie:['42 22','44 36 46 62','44 39 62 34 80 38','44 41 60 46 78 50','46 62 34 76 26 90','46 62 58 74 56 94'],
+gift:['50 20','50 34 50 60','50 37 32 40 34 54','50 37 68 40 66 54','50 60 38 76 34 94','50 60 62 76 66 94','<path d="M33 46h34v24H33zM50 46q-14-12-12-2M50 46q14-12 12-2" fill="currentColor" stroke="currentColor" stroke-width="3"/>'],
+think:['50 22','50 36 50 62','50 39 34 52 36 60','50 39 66 48 54 36','50 62 40 78 40 94','50 62 60 78 60 94'],
+nice:['50 24','50 38 50 62','50 41 34 48 47 34','50 41 66 48 53 34','50 62 42 78 42 94','50 62 58 78 58 94','<ellipse cx="50" cy="7" rx="15" ry="4.5" fill="none" stroke="currentColor" stroke-width="4"/>'],
+naughty:['48 24','48 38 46 62','48 41 30 34 22 18','48 41 66 48 76 32','46 62 32 74 30 94','46 62 60 74 62 94','<path d="M39 18L34 3l12 10zM57 18L62 3 50 13z" fill="currentColor"/><path d="M48 60q26 12 38-4" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M80 56l13-9-2 16z" fill="currentColor"/>'],
+win:['50 24','50 38 50 62','50 41 30 32 28 10','50 41 70 32 72 10','50 62 36 74 32 94','50 62 64 74 68 94','<path d="M34 0h32v8q-2 10-16 11Q36 18 34 8z" fill="currentColor"/>']
+};
+const parts=n=>{const [h,...x]=P[n],prop=x[5]||'',[cx,cy]=h.split(' ');
+return `<circle cx="${cx}" cy="${cy}" r="10.5" fill="currentColor"/>${x.slice(0,5).map((q,i)=>`<polyline points="${q}" fill="none" stroke="currentColor" stroke-width="${i?8:13}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}${prop}`};
+const fig=n=>`<svg viewBox="0 0 100 100" aria-hidden="true">${parts(n)}</svg>`;
+const HERO=`<svg class="hero" viewBox="0 0 400 270" role="img" aria-label="A guesser holds a phone to their forehead while a nice teammate with a halo and a naughty one with horns act out the word Zombie">
+<path d="M60-10L-30 250H190z" fill="#1d4dff"/><path d="M340-10L430 250H210z" fill="#1d4dff"/><path d="M200-20L90 250H310z" fill="#6f98ff"/>
+<path d="M0 222q200-26 400 0v48H0z" fill="#07080f"/><ellipse cx="200" cy="238" rx="96" ry="13" fill="#9dbdff"/>
+<g color="#fff" transform="translate(2 92) scale(1.4)">${parts('zombie')}<ellipse cx="42" cy="5" rx="14" ry="4" fill="none" stroke="currentColor" stroke-width="4"/></g>
+<g color="#fff" transform="translate(398 92) scale(-1.4 1.4)">${parts('zombie')}<path d="M33 16L28 1l12 10zM51 16L56 1 44 11z" fill="currentColor"/></g>
+<g stroke="#07080f" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M200 152v46" stroke-width="24"/><path d="M200 198l-14 20-4 20M200 198l14 20 4 20" stroke-width="14"/></g>
+<circle cx="200" cy="112" r="27" fill="#07080f"/><path d="M188 124q12 10 24 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+<g class="wave"><path d="M196 154l-50-10-6-46M204 154l50-10 6-46" stroke="#07080f" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="128" y="50" width="144" height="64" rx="14" fill="#07080f"/><rect x="135" y="57" width="130" height="50" rx="8" fill="#fff"/><text x="200" y="93" text-anchor="middle" font-family="Bagel Fat One,Nunito,sans-serif" font-size="31" fill="#1d4dff">Zombie</text></g></svg>`;
+
+/* ---------- saved state ---------- */
+const $=s=>document.querySelector(s),app=$('#app'),stage=$('#stage'),word=$('#word');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='tilt-charades-1';
+let S={names:['Team Nice','Team Naughty'],rounds:3,sound:true,sens:35,used:{},custom:'',game:null,checked:false};
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+if(S.names.join()==='Blue Crew,Black Cats')S.names=['Team Nice','Team Naughty'];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const name=i=>S.names[i].trim()||['Team Nice','Team Naughty'][i];
+const mine=()=>[...new Set(S.custom.split('\n').map(x=>x.trim()).filter(Boolean))];
+const deckOf=id=>id==='mix'?{id,name:'Mix it all up',pose:'jump',words:[...new Set(Object.values(byId).flatMap(d=>d.words))]}:id==='mine'?{id,name:'Our own deck',pose:'think',words:mine()}:byId[id];
+function draw(id){
+  const all=deckOf(id).words;let used=S.used[id]||[],pool=all.filter(w=>!used.includes(w));
+  if(!pool.length){const last=used.at(-1);used=[];pool=all.length>1?all.filter(w=>w!==last):all}
+  const w=pool[Math.random()*pool.length|0];S.used[id]=[...used,w];save();return w;
+}
+
+/* ---------- sound ---------- */
+let ac;
+const wake=()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
+function beep(notes,type='triangle',len=.13,vol=.25){
+  if(!S.sound||!ac)return;
+  notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*len*.7;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len*1.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len*1.7)});
+}
+const buzz=p=>{try{navigator.vibrate?.(p)}catch(e){}};
+const fx={right(){beep([660,880,1320]);buzz(80)},wrong(){beep([200,140],'sawtooth',.16,.16);buzz([50,50,50])},tick(){beep([900],'square',.05,.08)},count(){beep([520])},go(){beep([780,1040],'triangle',.2)},end(){beep([440,330,220],'square',.25,.16);buzz([200,80,300])},win(){beep([523,659,784,1047,784,1047],'triangle',.18)}};
+
+/* ---------- tilt ----------
+   e = how far the screen faces the ceiling (+90) or the floor (-90); 0 is upright.
+   Taken from the gravity direction, so it is the same whichever long edge is up. */
+const tilt={e:0,side:0,at:0,base:0,armed:false,since:0,cb:null,seen:false};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function feed(z,side){
+  const raw=Math.asin(clamp(z,-1,1))*180/Math.PI,now=performance.now();
+  tilt.e=now-tilt.at>400?raw:tilt.e*.45+raw*.55;tilt.side=side;tilt.at=now;tilt.seen=true;
+  const e=tilt.e-tilt.base,dir=e>S.sens?1:e<-S.sens?-1:0;
+  if(!tilt.armed){if(Math.abs(e)<17)tilt.armed=true;tilt.since=0}
+  else if(!dir)tilt.since=0;
+  else if(!tilt.since)tilt.since=now;
+  else if(now-tilt.since>50&&tilt.cb){tilt.armed=false;tilt.since=0;tilt.cb(dir>0)}
+  if(Math.abs(side)>.5)layout();
+  live?.();
+}
+let live=null,orient=0;
+addEventListener('deviceorientation',e=>{
+  if(e.beta==null||e.gamma==null)return;
+  orient=performance.now();const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;
+  feed(Math.cos(b)*Math.cos(g),-Math.cos(b)*Math.sin(g));
+});
+const APPLE=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+addEventListener('devicemotion',e=>{ // only for phones that give gravity but no orientation
+  const a=e.accelerationIncludingGravity;if(!a||a.z==null||performance.now()-orient<1000)return;
+  const m=Math.hypot(a.x,a.y,a.z);if(m<5||m>16)return;const s=APPLE?-1:1;feed(s*a.z/m,s*a.x/m);
+});
+const hasTilt=()=>tilt.seen&&performance.now()-tilt.at<1500;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const probe=async ms=>{const t=performance.now();while(performance.now()-t<ms){if(hasTilt())return true;await wait(60)}return hasTilt()};
+let perms=null;
+(async()=>{try{perms=await window.claude?.use?.('permissions')}catch(e){}})();
+async function askMotion(){ // must be called straight from a tap: iPhones insist on it
+  const asks=[window.DeviceOrientationEvent,window.DeviceMotionEvent].filter(E=>typeof E?.requestPermission==='function').map(E=>E.requestPermission().catch(()=>'no'));
+  await Promise.all(asks);
+}
+async function enableTilt(){
+  await askMotion();
+  if(await probe(700))return true;
+  if(perms){
+    let st;try{st=await perms.state('motion')}catch(e){}
+    if(st==='unavailable')return false;
+    try{sessionStorage.setItem('tc-back','1')}catch(e){}
+    try{await perms.request(['motion'])}catch(e){}
+    await askMotion();
+  }
+  return probe(1500);
+}
+
+/* ---------- screens ---------- */
+let screen='';
+function show(id,bg,html){
+  screen=id;live=null;tilt.cb=null;tilt.base=0;
+  document.body.className=bg;app.innerHTML=html;scrollTo(0,0);
+}
+const on=(s,f)=>app.querySelectorAll(s).forEach(b=>b.addEventListener('click',()=>{wake();f(b)}));
+const topbar=t=>`<div class="top"><span>${t}</span><button class="text" id="quit">Home</button></div>`;
+
+function home(){
+  const g=S.game;
+  show('home','',`<div class="home">${HERO}<div class="panel"><h1>Tilt charades</h1>
+  <p>One player holds the phone to their forehead. The team acts it out. Tilt up for right, down for wrong.</p>
+  <div class="names"><label>Nice list<input id="n0" maxlength="16" autocomplete="off" value="${esc(S.names[0])}"></label><label>Naughty list<input id="n1" maxlength="16" autocomplete="off" value="${esc(S.names[1])}"></label></div>
+  <div class="seg"><span>Rounds</span>${[1,3,5,7].map(n=>`<button data-r="${n}" aria-pressed="${n===S.rounds}">${n}</button>`).join('')}</div>
+  <button class="go" id="play">${g?'Start a new game':'Play'}</button>
+  ${g?'<button class="go ink" id="cont">Carry on last game</button>':''}
+  <div class="top"><button class="text" id="test">Test the tilt</button><button class="text" id="snd">Sound is ${S.sound?'on':'off'}</button><claude-share></claude-share></div></div></div>`);
+  [0,1].forEach(i=>$('#n'+i).addEventListener('input',e=>{S.names[i]=e.target.value;save()}));
+  on('[data-r]',b=>{S.rounds=+b.dataset.r;save();app.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  on('#play',()=>{S.game={round:1,total:S.rounds,turn:0,deck:null,scores:[]};save();S.checked&&hasTilt()?decks():check()});
+  on('#cont',()=>hasTilt()?resume():check());
+  on('#test',()=>check());
+  on('#snd',b=>{S.sound=!S.sound;save();b.textContent='Sound is '+(S.sound?'on':'off');fx.right()});
+}
+function resume(){const g=S.game;!g?home():!g.deck?decks():ready()}
+
+function check(){
+  let got={};
+  show('check','white',`${topbar('Tilt check')}<div class="tilt"><div class="view"><div class="phone" id="ph">Tilt me</div></div>
+  <div class="panel"><h2 id="msg">Turn on tilt</h2><p id="sub">Your phone will ask to use motion. Say yes, that is how you score.</p>
+  <div class="two"><div class="hit" id="up"><strong>Right</strong>Screen to the ceiling</div><div class="hit no" id="dn"><strong>Wrong</strong>Screen to the floor</div></div>
+  <div class="seg"><span>Tilt needed</span>${[[25,'Small'],[35,'Medium'],[48,'Big']].map(([v,t])=>`<button data-s="${v}" aria-pressed="${v===S.sens}">${t}</button>`).join('')}</div>
+  <button class="go bl" id="act">Turn on tilt</button></div></div>`);
+  const next=()=>S.game?resume():home();
+  const st=document.createElement('style');st.textContent='.tilt .seg button{background:var(--ice);color:var(--black)}.tilt .seg button[aria-pressed=true]{background:var(--black);color:#fff}';app.append(st);
+  on('#quit',home);
+  on('[data-s]',b=>{S.sens=+b.dataset.s;save();app.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  let mode='ask';
+  const running=()=>{
+    if(mode==='run')return;mode='run';
+    $('#msg').textContent='Give it a try';$('#sub').textContent='Hold the phone sideways and upright. Tip the screen to the ceiling, back upright, then to the floor.';
+    $('#act').textContent=S.game?'Skip the test':'Done';
+    live=()=>{$('#ph').style.transform=`rotateX(${clamp(tilt.e,-80,80)}deg)`};tilt.armed=false;
+    tilt.cb=ok=>{ok?fx.right():fx.wrong();got[ok]=1;$('#ph').textContent=ok?'Right!':'Wrong!';$(ok?'#up':'#dn').classList.add('on');
+      if(got.true&&got.false){S.checked=true;save();$('#msg').textContent='Tilt is working';$('#sub').textContent='You are ready to play.';$('#act').textContent=S.game?'Pick a theme':'Done'}};
+  };
+  on('#act',async b=>{
+    if(mode==='run'||mode==='off'){if(mode==='run')S.checked=true;save();return next()}
+    b.disabled=true;b.textContent='Checking';const ok=await enableTilt();if(screen!=='check')return;b.disabled=false;
+    if(ok)running();
+    else{mode='off';$('#msg').textContent='No tilt here';$('#sub').textContent='Open this page in Safari or Chrome on your phone and allow motion. If you said no before, reload and try again. You can still play with big Right and Wrong buttons.';b.textContent=S.game?'Play with buttons':'Back';
+      live=()=>{live=null;running()}}
+  });
+  if(hasTilt())running();
+}
+
+function decks(){
+  const g=S.game,p=g.turn,beat=p?g.scores[g.round-1]?.[0]:null,cards=[deckOf('mix'),...Object.values(byId)];
+  show('decks','black',`${topbar(`Round ${g.round}${g.round>g.total?', tie-breaker':` of ${g.total}`}`)}<div class="pick">${fig(p?'naughty':'nice')}<div><h2>${esc(name(p))}, pick your theme</h2>${beat==null?'':`<p>${esc(name(0))} got ${beat}. Choose wisely.</p>`}</div></div>
+  <button class="go" id="any">Surprise us</button>
+  <div class="decks">${cards.map((d,i)=>`<button class="deck c${i%5}" data-d="${d.id}"><b>${d.name}</b>${fig(d.pose)}</button>`).join('')}<button class="deck c1" id="own"><b>Our own deck</b>${fig('think')}</button></div>
+  <div id="maker" hidden class="panel"><label>Your words, one per line. Inside jokes welcome.<textarea id="mine" rows="7" placeholder="Dad on the dance floor">${esc(S.custom)}</textarea></label><p id="need"></p><button class="go bl" id="use">Play our deck</button></div>`);
+  const pick=id=>{g.deck=id;g.scores[g.round-1]??=[null,null];save();ready()};
+  on('#quit',home);on('[data-d]',b=>pick(b.dataset.d));on('#any',()=>pick(DECKS[Math.random()*DECKS.length|0][0]));
+  on('#own',()=>{$('#maker').hidden=false;$('#mine').focus();$('#maker').scrollIntoView({block:'center'})});
+  $('#mine').addEventListener('input',e=>{S.custom=e.target.value;save()});
+  on('#use',()=>{const n=mine().length;n<10?$('#need').textContent=`Add ${10-n} more so you don't run out mid-round.`:pick('mine')});
+}
+
+function ready(){
+  const g=S.game,d=deckOf(g.deck),other=g.turn?g.scores[g.round-1][0]:null;
+  show('ready',g.turn?'black':'',`${topbar(`Round ${g.round}, ${d.name}`)}<div class="ready">${fig(g.turn?'naughty':'nice')}<h2>${esc(name(g.turn))}, you're up</h2>
+  <p>${other==null?'Halos on. Give the phone to your guesser and get ready to act.':`${esc(name(0))} got ${other}. Go cause trouble and beat that.`}</p>
+  <button class="go" id="start">Start 45 seconds</button><button class="text" id="swap">Change theme</button>${hasTilt()?'':'<button class="text" id="fix">Set up tilt</button>'}</div>`);
+  on('#quit',home);on('#fix',check);on('#swap',()=>{g.deck=null;save();decks()});
+  on('#start',async b=>{
+    b.disabled=true;const asked=hasTilt()?null:askMotion();
+    try{const f=document.documentElement.requestFullscreen?.();f?.then(()=>window.screen.orientation?.lock?.('landscape')).catch(()=>{})}catch(e){}
+    try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}
+    if(asked){await asked;await probe(500)}
+    play();
+  });
+}
+
+/* ---------- the 45-second turn ---------- */
+const LEN=45000;
+let T=null;
+function layout(){
+  const w=innerWidth,h=innerHeight,tall=h>w;
+  if(tall&&Math.abs(tilt.side)>.5)layout.turn=tilt.side>0?90:-90;
+  const t=`translate(-50%,-50%)${tall?` rotate(${layout.turn}deg)`:''}`;
+  const key=w+'x'+h+t;if(key===layout.key)return;layout.key=key;
+  Object.assign(stage.style,{width:(tall?h:w)+'px',height:(tall?w:h)+'px',transform:t});fit();
+}
+layout.turn=90;
+addEventListener('resize',layout);
+function fit(){
+  if(!T)return;let a=20,b=Math.max(24,stage.offsetHeight*.55);
+  for(let i=0;i<9;i++){const m=(a+b)/2;word.style.fontSize=m+'px';word.scrollWidth<=word.clientWidth&&word.scrollHeight<=word.clientHeight?a=m:b=m}
+  word.style.fontSize=a+'px';
+}
+function put(t,cls=''){word.textContent=t;stage.className=cls;word.classList.remove('pop');void word.offsetWidth;word.classList.add('pop');fit()}
+function play(){
+  T={phase:'hold',btn:!hasTilt(),log:[],left:LEN,last:performance.now(),steady:0,n:3,paused:false,sec:46};
+  document.body.classList.add('play');$('#over').classList.remove('on');
+  $('#clock').textContent='45';$('#tally').textContent='0 right';$('#fuse').style.transform='';
+  $('#foot').innerHTML=T.btn?'<button class="ink" id="bw">Wrong</button><button id="br">Right</button>':'';
+  $('#br')?.addEventListener('click',()=>answer(true));$('#bw')?.addEventListener('click',()=>answer(false));
+  layout.key='';put('Phone on your forehead');layout();tilt.cb=answer;tilt.base=0;
+  requestAnimationFrame(frame);
+}
+function frame(){
+  const t=T;if(!t)return;const now=performance.now(),dt=now-t.last;t.last=now;
+  if(!t.paused){
+    if(t.phase==='hold'){
+      const ok=t.btn||(Math.abs(tilt.e)<28&&Math.abs(tilt.side)>.6);
+      t.steady=ok?t.steady+dt:0;
+      if(t.steady>800){t.phase='count';t.c=0;t.n=4}
+    }else if(t.phase==='count'){
+      t.c-=dt;if(t.c<=0){t.n--;t.c=800;if(t.n){put(String(t.n));fx.count()}else{t.phase='play';tilt.base=t.btn?0:clamp(tilt.e,-15,15);tilt.armed=false;fx.go();nextWord()}}
+    }else if(t.phase==='play'||t.phase==='flash'){
+      t.left-=dt;const s=Math.max(0,Math.ceil(t.left/1000));
+      if(s!==t.sec){t.sec=s;$('#clock').textContent=s;if(s<=5&&s>0)fx.tick()}
+      $('#fuse').style.transform=`scaleX(${Math.max(0,t.left/LEN)})`;
+      if(t.left<=0)return finish();
+      if(t.phase==='flash'){t.f+=dt;const back=t.btn||!hasTilt()||tilt.armed;
+        if(t.f>450&&back)nextWord();else if(t.f>1300&&!t.told){t.told=true;put('Back to your forehead',stage.className)}}
+    }
+  }
+  requestAnimationFrame(frame);
+}
+function nextWord(){T.phase='play';T.word=draw(S.game.deck);put(T.word)}
+function answer(ok){
+  if(!T||T.paused||T.phase!=='play')return;
+  T.log.push([T.word,ok]);T.word=null;T.phase='flash';T.f=0;T.told=false;
+  $('#tally').textContent=T.log.filter(x=>x[1]).length+' right';
+  ok?fx.right():fx.wrong();put(ok?'Right!':'Wrong!',ok?'right':'wrong');
+}
+function finish(quick){
+  const t=T;T.phase='done';if(t.word)t.log.push([t.word,null]);
+  const leave=()=>{T=null;document.body.classList.remove('play');review(t.log)};
+  if(quick)return leave();fx.end();put("Time's up!",'wrong');$('#foot').innerHTML='';
+  setTimeout(leave,1700);
+}
+$('#chips').addEventListener('click',e=>{const id=e.target.dataset?.c;if(!id||!T)return;S.game.deck=id;save();if(T.phase==='play')nextWord();tilt.armed=false;pause(false)});
+const pause=v=>{if(!T||T.phase==='done')return;T.paused=v;T.last=performance.now();if(v)$('#chips').innerHTML=[['mix','Mix it all up'],...DECKS,...(mine().length>9?[['mine','Our own deck']]:[])].map(d=>`<button data-c="${d[0]}" aria-pressed="${d[0]===S.game.deck}">${d[1]}</button>`).join('');$('#over').classList.toggle('on',v)};
+$('#pause').addEventListener('click',()=>pause(true));$('#resume').addEventListener('click',()=>pause(false));$('#endturn').addEventListener('click',()=>finish(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+addEventListener('keydown',e=>{if(!T)return;if(e.key==='ArrowUp')answer(true);else if(e.key==='ArrowDown')answer(false);else if(e.key==='Escape')pause(!T.paused);else return;e.preventDefault()});
+
+function review(log){
+  const g=S.game,score=()=>log.filter(x=>x[1]).length;
+  show('review','white',`<div class="top"><h2>${esc(name(g.turn))}</h2><span class="mini">${fig(g.turn?'naughty':'nice')}</span></div><div class="top" style="justify-content:flex-start"><span class="big" id="sc" style="color:var(--blue)"></span><p>words right. Judge got one wrong? Tap it to change it.</p></div>
+  <button class="go ink" id="next">${g.turn?'See who won the round':esc(name(1))+' next'}</button><ul class="list" id="ls"></ul>`);
+  const paint=()=>{$('#sc').textContent=score();$('#ls').innerHTML=log.map(([w,ok],i)=>`<li><button class="${ok?'y':''}" data-i="${i}"><span>${esc(w)}</span><small>${ok?'Right':ok===null?'Ran out of time':'Wrong'}</small></button></li>`).join('')||'<li>No words this turn.</li>';
+    on('[data-i]',b=>{const x=log[b.dataset.i];x[1]=!x[1];paint();$(`[data-i="${b.dataset.i}"]`).focus({preventScroll:true})})};
+  paint();
+  on('#next',()=>{g.scores[g.round-1][g.turn]=score();if(!g.turn){g.turn=1;g.deck=null;save();decks()}else roundEnd()});
+}
+const wins=()=>S.game.scores.reduce((a,[x,y])=>(x==null||y==null||(x>y?a[0]++:y>x&&a[1]++),a),[0,0]);
+const table=()=>`<div class="rounds">${S.game.scores.map(([x,y],i)=>x==null||y==null?'':`<div><b class="fat ${x>y?'w':''}">${x}</b><span>Round ${i+1}</span><b class="fat ${y>x?'w':''}">${y}</b></div>`).join('')}</div>`;
+const duel=(a,b,w,k)=>`<div class="duel">${[a,b].map((n,i)=>`<div class="${w===i?'w':''}"><h3>${esc(name(i))}</h3><div class="big">${n}</div><p style="margin:auto">${k(n)}</p>${fig(w===i?'win':w<0?(i?'naughty':'nice'):'slump')}</div>`).join('')}</div>`;
+function roundEnd(){
+  const g=S.game,[a,b]=g.scores[g.round-1],w=a>b?0:b>a?1:-1,W=wins(),tied=W[0]===W[1],over=g.round>=g.total&&!tied;
+  g.round++;g.turn=0;g.deck=null;if(!over)save();else{S.game=null;save();S.game=g}
+  show('round','',`<h2 style="text-align:center">${w<0?'Dead heat. Nobody takes it.':esc(name(w))+' wins the round'}</h2>${duel(a,b,w,()=>'words right')}
+  <p style="text-align:center;font-weight:800;margin-inline:auto">Rounds won: ${esc(name(0))} ${W[0]}, ${esc(name(1))} ${W[1]}</p>
+  <button class="go" id="next">${over?'Crown the champions':g.round>g.total?'Play a tie-breaker':'Next round'}</button>${g.round>g.total&&!over?'<button class="text" id="stop">Call it a draw</button>':''}`);
+  if(w>=0){fx.win();party(30)}
+  on('#next',()=>over?final():decks());on('#stop',final);
+}
+function final(){
+  const W=wins(),w=W[0]>W[1]?0:W[1]>W[0]?1:-1,t=table();
+  show('final','',`<h1 style="text-align:center">${w<0?"It's a draw":esc(name(w))+' wins it all!'}</h1>${duel(W[0],W[1],w,n=>n===1?'round won':'rounds won')}${t}<button class="go" id="again">Rematch</button><button class="text" id="quit">Home</button>`);
+  S.game=null;save();fx.win();party(90);
+  on('#again',()=>{S.game={round:1,total:S.rounds,turn:0,deck:null,scores:[]};save();decks()});
+  on('#quit',()=>{try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}home()});
+}
+function party(n){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  for(let i=0;i<n;i++){const b=document.createElement('i');b.className='bit';b.style.cssText=`left:${Math.random()*100}%;background:${['#fff','#07080f','#9dbdff'][i%3]};animation-duration:${1.8+Math.random()*2.4}s;animation-delay:${Math.random()*.8}s`;b.addEventListener('animationend',()=>b.remove());document.body.append(b)}
+}
+
+let back=false;try{back=sessionStorage.getItem('tc-back');sessionStorage.removeItem('tc-back')}catch(e){}
+back?check():home();
+}
+</script>
+</body>
+</html>
